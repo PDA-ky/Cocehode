@@ -1,0 +1,32 @@
+# ==============================================================================
+# CONTOH PROGRAM VISUAL SYNTAX COCOHODE (.coce)
+# Membangun Tampilan Web dengan Sintaks yang Bersih, Modern, dan Ramah Pemula
+# ==============================================================================
+
+# 1. Definisi Aturan Gaya (Stylesheet Cocohode)
+.menu-blok {
+    posisi(atas-kanan)
+    warna(blue)
+}
+
+.menu-teks {
+    posisi(tengah)
+    warna(white)
+    ukuran(15)
+}
+
+# 2. Komponen Blok Container dengan Reusable Styling
+blok("Menu Utama".nama(menu))
+    .kelas("menu-blok")
+    .kelas-teks("menu-teks")
+
+blok("Tentang Kami".nama(tentang))
+    .kelas("menu-blok")
+    .kelas-teks("menu-teks")
+
+# 3. Komponen Tombol Aksi Bawaan
+# tombol-s: Tombol submit form dengan warna hijau default
+tombol-s("Daftar Sekarang".tengah(n))
+
+# tombol-d: Tombol batal/keluar dengan warna merah default
+tombol-d("Ulangi Lagi".tengah(n))

@@ -1,0 +1,29 @@
+{
+  "name": "cocehode",
+  "version": "1.0.0",
+  "description": "Bahasa Pemrograman Intuitif Berbasis Bahasa Indonesia dengan Humanized Error & Syntax Unik",
+  "main": "src/index.js",
+  "bin": {
+    "cocehode": "bin/cocehode.js",
+    "coce": "bin/cocehode.js"
+  },
+  "keywords": [
+    "cocehode",
+    "programming-language",
+    "indonesia",
+    "transpiler",
+    "education",
+    "compiler"
+  ],
+  "author": "Khayz - Knexu Studio",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "inquirer": "^8.2.6",
+    "update-notifier": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

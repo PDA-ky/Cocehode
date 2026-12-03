@@ -1,0 +1,23 @@
+.judul-form {
+    warna-teks("marun")
+    ukuran(30)
+}
+
+.kirim-form {
+    warna-teks("putih")
+    warna-latar("marun")
+    sudut(10)
+}
+
+judul.1 = "Formulir nilai siswa".kelas-teks("judul-form")
+teks = "Isi nama siswa dan nilai dari 0 sampai 100."
+tombol-s("Tampilkan hasil").kelas("kirim-form")
+
+nil nama_siswa = masukkin("Nama")
+nil nilai_siswa = des(masukkin("Nilai"))
+
+umpama nilai_siswa >= .0 dan nilai_siswa <= .100:
+    spill("Nama:", nama_siswa)
+    spill("Nilai:", nilai_siswa)
+selain itu:
+    spill("Nilai harus antara 0 dan 100.")

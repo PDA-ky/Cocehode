@@ -1,0 +1,13 @@
+# Contoh 01: Halo Dunia di Cocehode (NPM Edition)
+nil pesan = "Halo Dunia dari Cocehode (Global NPM Edition)!"
+spill(pesan)
+
+nil nama = "Khayz"
+nil umur = .21
+nil ipk = 3.95
+nil aktif = benar
+
+spill("Nama  :", nama)
+spill("Umur  :", umur)
+spill("IPK   :", ipk)
+spill("Status:", aktif)

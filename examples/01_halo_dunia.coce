@@ -1,0 +1,14 @@
+# Contoh 01: Halo Dunia & Pengenalan Variabel di Cocehode
+nil pesan = "Halo, Dunia dari bahasa Cocehode!"
+spill(pesan)
+
+nil nama = "Khayz"
+nil ipk = 3.95
+nil umur = .21
+nil status = benar
+
+spill("--- Biodata Pengembang ---")
+spill("Nama:", nama)
+spill("IPK:", ipk)
+spill("Umur:", umur)
+spill("Status Aktif:", status)

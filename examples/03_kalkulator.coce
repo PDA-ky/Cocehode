@@ -1,0 +1,23 @@
+# Contoh 03: Kalkulator Sederhana di Cocehode
+spill("=== KALKULATOR COCEHODE ===")
+nil a = des(masukkin("Masukkan angka pertama: "))
+nil op = masukkin("Pilih operator (+, -, *, /): ")
+nil b = des(masukkin("Masukkan angka kedua: "))
+
+umpama op == "+":
+    nil hasil = a + b
+    spill("Hasil:", hasil)
+namun kalau op == "-":
+    nil hasil = a - b
+    spill("Hasil:", hasil)
+namun kalau op == "*":
+    nil hasil = a * b
+    spill("Hasil:", hasil)
+namun kalau op == "/":
+    umpama b != .0:
+        nil hasil = a / b
+        spill("Hasil:", hasil)
+    selain itu:
+        spill("Error: Pembagian dengan nol tidak diperbolehkan!")
+selain itu:
+    spill("Operator tidak dikenali!")

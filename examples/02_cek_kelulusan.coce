@@ -1,0 +1,9 @@
+nil nama = masukkin("Siapa nama kamu: ")
+nil nilai = bul(masukkin("Nilai ujian kamu: "))
+
+umpama nilai >= .75:
+    spill("Mantap " + nama + ", kamu lolos!")
+namun kalau nilai >= .60:
+    spill("Sedikit lagi " + nama + ", kamu harus remedial.")
+selain itu:
+    spill("Maaf " + nama + ", kamu belum berhasil.")

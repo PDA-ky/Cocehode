@@ -1,0 +1,28 @@
+# Contoh 04: Riset Fitur GhostValue di Cocehode
+# Angka dengan leading dot adalah Integer standar (.75)
+# Angka dengan desimal adalah Float standar (0.75)
+# Angka polos tanpa titik adalah GhostValue (75)
+
+spill("=== RISET GHOST VALUE COCEHODE ===")
+
+nil int_standar = .75
+nil float_standar = 0.75
+nil nilai_ghost = 75
+
+spill("1. Tipe Data Asli:")
+spill("   Integer standar (.75)  ->", int_standar)
+spill("   Float standar (0.75)   ->", float_standar)
+spill("   Ghost Value (75)       ->", nilai_ghost)
+
+spill("2. Eksplisit Casting:")
+nil di_bulatkan = bul(nilai_ghost)
+nil di_desimalkan = des(nilai_ghost)
+
+spill("   Hasil bul(nilai_ghost):", di_bulatkan)
+spill("   Hasil des(nilai_ghost):", di_desimalkan)
+
+spill("3. Operasi Komparasi & Percabangan:")
+umpama nilai_ghost == .75:
+    spill("   Nilai ghost bernilai ekuivalen 75!")
+selain itu:
+    spill("   Nilai tidak sama.")

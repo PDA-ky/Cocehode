@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cocehode"
+version = "1.0.0"
+description = "Bahasa Pemrograman Cocehode: Transpiler, Compiler Engine & CLI berbasis Bahasa Indonesia"
+readme = "README.md"
+authors = [
+    { name = "Cocehode Team" }
+]
+license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Compilers",
+    "Topic :: Software Development :: Code Generators",
+]
+keywords = ["cocehode", "compiler", "transpiler", "programming-language", "indonesia"]
+requires-python = ">=3.8"
+dependencies = [
+    "prompt_toolkit>=3.0.0",
+    "pygments>=2.10.0",
+]
+
+[project.scripts]
+cocehode = "cocehode.cli:main"

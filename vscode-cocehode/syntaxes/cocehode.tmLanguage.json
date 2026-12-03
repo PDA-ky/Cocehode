@@ -1,0 +1,151 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Cocehode",
+  "scopeName": "source.coce",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#visual" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#builtins" },
+    { "include": "#operators" },
+    { "include": "#delimiters" }
+  ],
+  "repository": {
+    "visual": {
+      "patterns": [
+        {
+          "match": "^[ \\t]*(?:(judul|subjudul)(\\.[0-9]+)?|(teks))(?=[ \\t]*=[ \\t]*[\"'])",
+          "captures": {
+            "1": { "name": "keyword.declaration.visual.cocehode" },
+            "2": { "name": "constant.other.heading-level.cocehode" },
+            "3": { "name": "keyword.declaration.visual.cocehode" }
+          }
+        },
+        {
+          "name": "support.function.visual.cocehode",
+          "match": "(?<![\\w-])(?:warna-teks|warna-latar|ruang-dalam|ruang-luar|jarak-antar|sudut|kelas-teks|kelas)(?=[ \\t]*\\()"
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.cocehode",
+          "match": "#.*$"
+        },
+        {
+          "name": "comment.line.double-slash.cocehode",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.cocehode",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.cocehode",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.cocehode",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.cocehode",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.multiword.cocehode",
+          "match": "\\b(namun\\s+kalau|selain\\s+itu)\\b"
+        },
+        {
+          "name": "keyword.control.declaration.cocehode",
+          "match": "\\bnil\\b"
+        },
+        {
+          "name": "keyword.control.flow.cocehode",
+          "match": "\\b(umpama|selama|untuk|dalam|fungsi|kembalikan|berhenti|lanjut)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.cocehode",
+          "match": "\\b(dan|atau|bukan)\\b"
+        },
+        {
+          "name": "constant.language.boolean.cocehode",
+          "match": "\\b(benar|salah|kosong)\\b"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.cocehode",
+          "match": "\\b(spill|masukkin|bul|des|panjang)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.integer.leading-dot.cocehode",
+          "match": "\\.[0-9]+"
+        },
+        {
+          "name": "constant.numeric.float.cocehode",
+          "match": "\\b[0-9]+\\.[0-9]+\\b"
+        },
+        {
+          "name": "constant.numeric.ghost.cocehode",
+          "match": "\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.comparison.cocehode",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.assignment.cocehode",
+          "match": "="
+        },
+        {
+          "name": "keyword.operator.arithmetic.cocehode",
+          "match": "\\+|-|\\*|/|%"
+        }
+      ]
+    },
+    "delimiters": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.colon.cocehode",
+          "match": ":"
+        },
+        {
+          "name": "punctuation.separator.comma.cocehode",
+          "match": ","
+        },
+        {
+          "name": "punctuation.section.brackets.cocehode",
+          "match": "\\[|\\]|\\(|\\)"
+        }
+      ]
+    }
+  }
+}

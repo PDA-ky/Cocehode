@@ -1,0 +1,35 @@
+{
+  "name": "cocehode-lang",
+  "displayName": "Cocehode Language Support",
+  "description": "Syntax Highlighting & Language Support for Cocehode (.coce) Programming Language",
+  "version": "1.0.0",
+  "publisher": "cocehode",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "cocehode",
+        "aliases": [
+          "Cocehode",
+          "coce"
+        ],
+        "extensions": [
+          ".coce"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "cocehode",
+        "scopeName": "source.coce",
+        "path": "./syntaxes/cocehode.tmLanguage.json"
+      }
+    ]
+  }
+}

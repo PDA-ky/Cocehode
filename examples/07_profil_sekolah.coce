@@ -1,0 +1,23 @@
+# Ekspor dengan cocehode web examples/07_profil_sekolah.coce -o profil.html
+.sambutan {
+    warna-teks("marun")
+    ukuran(32)
+}
+
+.pengumuman {
+    posisi(tengah)
+    warna-teks("putih")
+    warna-latar("marun")
+    ruang-dalam(16)
+    ruang-luar(8)
+    sudut(12)
+}
+
+judul.1 = "Selamat datang di MTsN Yapintar".kelas-teks("sambutan")
+teks = "Di sini kami belajar, berkarya, dan saling membantu."
+judul.2 = "Kegiatan sekolah"
+judul.3 = "Klub pemrograman"
+teks = "Setiap Rabu, kami membuat halaman web dengan Cocehode."
+subjudul.4 = "Jadwal pertemuan"
+blok("Rabu, pukul 14.30 di lab komputer").kelas("pengumuman")
+teks = "Siswa kelas VII, VIII, dan IX boleh ikut."
