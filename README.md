@@ -243,6 +243,17 @@ cocehode/
 
 ## 🚀 Panduan Penggunaan CLI
 
+### Instal dari terminal Windows x64 dengan npm
+
+Setelah Node.js dan npm tersedia, jalankan perintah berikut di PowerShell.
+
+```powershell
+npm.cmd install -g https://github.com/PDA-ky/Cocehode/releases/download/v1.0.0/cocehode-1.0.0-win-x64.tgz
+cocehode run halo.coce
+```
+
+Paket ini membawa runtime sendiri. Untuk formulir, gunakan `cocehode run web form.coce`.
+
 ### 1. Instalasi Lokal (Opsional untuk shortcut perintah `cocehode`)
 ```bash
 pip install -e .
