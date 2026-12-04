@@ -3,6 +3,7 @@
 Official Visual Studio Code extension providing real-time syntax highlighting and language configuration for the **COCEHODE** (`.coce`) programming language.
 
 ## Features
+- Cocehode's coconut palm icon for `.coce` files and the Extensions view.
 - Full TextMate grammar for `.coce` files.
 - Syntax highlighting for:
   - Declarations: `nil`
@@ -15,8 +16,6 @@ Official Visual Studio Code extension providing real-time syntax highlighting an
 - Auto-closing brackets and indentation rules on `:`
 
 ## Installation
-Run:
-```bash
-python -m cocehode.cli install-vscode
-```
-Or copy this folder to `~/.vscode/extensions/cocehode-lang` and restart VS Code.
+Download `cocehode-lang-1.0.1.vsix` from [Cocehode Releases](https://github.com/PDA-ky/Cocehode/releases). In VS Code 1.64 or later, open Extensions, select **Install from VSIX…**, and choose the downloaded file.
+
+Open any `.coce` file. Choose **Seti (Visual Studio Code)** under **Preferences: File Icon Theme** if your current theme supplies a different icon.

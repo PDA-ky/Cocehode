@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cocehode"
-version = "1.0.0"
+version = "1.0.1"
 description = "Bahasa Pemrograman Cocehode: Transpiler, Compiler Engine & CLI berbasis Bahasa Indonesia"
 readme = "README.md"
 authors = [
@@ -28,3 +28,6 @@ dependencies = [
 
 [project.scripts]
 cocehode = "cocehode.cli:main"
+
+[tool.setuptools.package-data]
+cocehode = ["site_assets/*"]

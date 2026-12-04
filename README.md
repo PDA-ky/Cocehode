@@ -256,7 +256,19 @@ cocehode/
 
 ## 🚀 Panduan Penggunaan CLI
 
+### Memeriksa dan memasang pembaruan
+
+```powershell
+cocehode update
+cocehode upgrade
+```
+
+`update` memeriksa rilis terbaru di npm. `upgrade` memasang versi yang lebih baru untuk instalasi npm global. Di PowerShell 7, kedua perintah bisa dirangkai dengan `cocehode update && cocehode upgrade`. Di PowerShell 5.1, jalankan pada baris terpisah.
+
+`cocehode repl` menampilkan nomor versi aktif. Jika ada rilis yang lebih baru, REPL akan memberi pemberitahuan. Keluar dari REPL sebelum memasang pembaruan.
+
 ### 1. Menjalankan File (`run`)
+
 Simpan `spill("Halo, Cocehode!")` sebagai `halo.coce`, lalu jalankan dari folder tempat file disimpan.
 
 ```powershell
@@ -274,7 +286,9 @@ cocehode build examples/04_ghost_value.coce -o ghost_standalone.py --standalone
 ```
 
 ### 3. Mengompilasi ke Halaman Web Statis (`web`)
-Mengonversi kode visual Cocohode langsung menjadi dokumen HTML5 + CSS3 modern yang siap dibuka di peramban:
+Jalankan `cocehode run web NAMAFILE` dan buka alamat yang muncul di terminal (biasanya `http://127.0.0.1:8765/`). Cocehode memilih port kosong jika port bawaan terpakai. Saat perubahan halaman statis disimpan di file `.coce`, browser memperbarui pratinjau secara otomatis selama perintah masih aktif. Tambahkan `--open` untuk membuka browser langsung, atau `--port 8766` untuk menentukan port sendiri.
+
+Untuk menyimpan hasil kompilasi ke file HTML, gunakan `cocehode web`.
 ```bash
 # Kompilasi visual syntax ke file HTML
 cocehode web examples/07_profil_sekolah.coce -o profil.html
@@ -289,11 +303,29 @@ cocehode web examples/07_profil_sekolah.coce --open
 cocehode run web examples/08_form_nilai.coce
 ```
 
-Buka `http://127.0.0.1:8765/`, isi kolom **Nama** dan **Nilai**, lalu klik **Tampilkan hasil**. Tekan `Ctrl+C` di terminal untuk menghentikan server lokal. Tambahkan `--port 8766` jika port bawaan sedang dipakai.
+Buka alamat yang muncul di terminal, isi kolom **Nama** dan **Nilai**, lalu klik **Tampilkan hasil**. Tekan `Ctrl+C` di terminal untuk menghentikan server lokal.
 
 Perintah `cocehode web NAMAFILE --serve` juga menjalankan server formulir yang sama.
 
 `nil nama_siswa = masukkin("Nama")` membuat kolom teks. `nil nilai_siswa = des(masukkin("Nilai"))` membuat kolom angka desimal. Letakkan deklarasi kolom di tingkat teratas dan gunakan label yang berbeda untuk setiap kolom. Saat formulir dikirim dengan `tombol-s()`, logika Cocehode berjalan di server lokal dan hasil `spill()` tampil di halaman. Contoh ini menampilkan nama dan nilai yang dikirim serta memeriksa rentang 0–100.
+
+#### Pratinjau situs agensi
+
+```powershell
+cocehode run web examples/09_paham_digital_agency.coce --open
+```
+
+Edit isi situs di `examples/09_paham_digital_agency.coce` lalu simpan untuk melihat perubahan di browser. Dari checkout repository, `python -m cocehode run web examples/09_paham_digital_agency.coce --open` juga menjalankan contoh ini.
+
+| Perintah | Isi |
+| :--- | :--- |
+| `situs_agensi(nama, lokasi)` | Pilih templat dan isi nama serta lokasi agensi. Tulis di awal. |
+| `beranda(judul, aksen, deskripsi)` | Isi judul utama, bagian judul berwarna oranye, dan pengantar. |
+| `layanan(ikon, nama, deskripsi)` | Tambah kartu layanan. Pilihan ikon adalah `web`, `aplikasi`, dan `otomasi`. |
+| `portofolio(judul, deskripsi, tautan)` | Tampilkan proyek dan tautan HTTPS ke websitenya. |
+| `kontak(judul, deskripsi, email)` | Isi ajakan dan alamat email untuk tombol kontak. |
+
+Isi setiap argumen dengan teks dalam tanda kutip. Ekspor dengan `cocehode web examples/09_paham_digital_agency.coce -o paham-digital-agency.html`. Ekspor menyertakan gambar, ikon, gaya, dan font agar halaman bisa dibuka tanpa sambungan internet.
 
 ### 4. Mode Interaktif REPL Penuh Warna (`repl`)
 Membuka terminal interaktif canggih COCEHODE dengan pewarnaan sintaks real-time (*syntax highlighting*), auto-completion pintar, auto-indentasi bertingkat, dan histori persisten:
@@ -327,7 +359,7 @@ Contoh sesi REPL:
 | |  | | | | |   |  _| | |_| | | | | | | |  _|  
 | |__| |_| | |___| |___|  _  | |_| | |_| | |___ 
  \____\___/ \____|_____|_| |_|\___/|____/|_____|
-  COCEHODE v1.0.0 - Interactive Colorful REPL
+  COCEHODE v1.0.1 - Interactive Colorful REPL
   Syntax Highlighting & Intelligent Autocomplete Active!
   Ketik 'bantuan' untuk panduan, 'variabel' untuk memori, 'keluar' untuk selesai.
 
@@ -352,11 +384,13 @@ Sampai jumpa!
 ```
 
 ### 5. Memasang Ekstensi Pewarnaan Sintaks di VS Code (`install-vscode`)
+
+Untuk mendapatkan ikon pohon kelapa di file `.coce`, unduh `cocehode-lang-1.0.1.vsix` dari [GitHub Releases](https://github.com/PDA-ky/Cocehode/releases). Buka menu **Extensions** di VS Code, pilih **Install from VSIX…**, lalu buka file `.coce`. Jika tema ikonmu memakai ikon lain, pilih **Seti (Visual Studio Code)** lewat **Preferences: File Icon Theme**.
+
 Agar seluruh file `.coce` yang dibuka di Visual Studio Code langsung berwarna indah secara otomatis, pasang ekstensi resmi Cocehode dengan sekali ketik:
 ```bash
 cocehode install-vscode
 ```
-
 Perintah ini otomatis menyalin paket ekstensi TextMate Grammar ke direktori ekstensi VS Code (`~/.vscode/extensions/cocehode-lang`). Cukup restart VS Code kamu dan file `.coce` akan langsung memiliki *syntax highlighting* penuh!
 
 ---

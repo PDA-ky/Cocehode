@@ -18,21 +18,6 @@ PYTHON_ARCHIVE = f"python-{PYTHON_VERSION}-embed-amd64.zip"
 PYTHON_SHA256 = "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159"
 RUNTIME_REQUIREMENTS = ("prompt_toolkit==3.0.53", "Pygments==2.21.0", "wcwidth==0.9.5")
 
-LAUNCHER = """#!/usr/bin/env node
-const { spawnSync } = require('node:child_process');
-const { join } = require('node:path');
-
-const runtime = join(__dirname, 'runtime', 'python.exe');
-const result = spawnSync(runtime, ['-m', 'cocehode', ...process.argv.slice(2)], {
-    stdio: 'inherit',
-});
-if (result.error) {
-    console.error(`Runtime Cocehode gagal dibuka: ${result.error.message}`);
-}
-process.exitCode = result.status ?? 1;
-"""
-
-
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
@@ -69,7 +54,7 @@ def main() -> None:
         shutil.copytree(root / "cocehode", lib / "cocehode", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(root / "vscode-cocehode", lib / "vscode-cocehode")
         shutil.copyfile(root / "README.md", package / "README.md")
-        (package / "cli.cjs").write_text(LAUNCHER, encoding="utf-8", newline="\n")
+        shutil.copyfile(root / "tools" / "npm_windows_cli.cjs", package / "cli.cjs")
         metadata = {
             "name": "cocehode",
             "version": version,

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="$introduction">
+    <meta name="theme-color" content="#0b0807">
+    <title>$brand</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2328150e'/%3E%3Cpath d='M6 7l7 5h6l7-5-2 12-8 6-8-6-2-12Z' fill='none' stroke='%23ff7838' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <style>$css</style>
+</head>
+<body>
+    <a class="skip" href="#utama">Lewati ke konten</a>
+    <header class="topbar" id="beranda">
+        <div class="shell topbar-inner">
+            <a href="#beranda" class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none"><path d="M4 6.5 13 12h6l9-5.5-2 12L16 26 6 18.5l-2-12Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m9 17 4.5 1.7m9.5-1.7-4.5 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </span>
+                <span>$brand</span>
+            </a>
+            <nav class="nav-links" aria-label="Navigasi utama">
+                <a href="#layanan">Layanan</a>
+                <a href="#portofolio">Portofolio</a>
+                <a href="#kontak">Kontak</a>
+            </nav>
+            <a class="header-cta" href="#kontak">Diskusi proyek <span aria-hidden="true">↗</span></a>
+        </div>
+    </header>
+    <main id="utama">
+        <section class="hero" aria-labelledby="judul-utama">
+            <div class="shell hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Studio digital · $location</p>
+                    <h1 id="judul-utama">$headline <em>$emphasis</em></h1>
+                    <p class="hero-description">$introduction</p>
+                    <div class="actions">
+                        <a href="#kontak" class="button button-primary">Mulai diskusi <span aria-hidden="true">↗</span></a>
+                        <a href="#layanan" class="button button-secondary">Jelajahi layanan <span aria-hidden="true">↓</span></a>
+                    </div>
+                </div>
+                <figure class="hero-visual">
+                    <img src="$hero_image" width="1120" height="840" alt="" fetchpriority="high">
+                </figure>
+            </div>
+        </section>
+        <section id="layanan" class="shell section" aria-labelledby="judul-layanan">
+            <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Layanan</p>
+            <div class="section-intro">
+                <h2 id="judul-layanan">Solusi digital<br> yang tepat guna.</h2>
+                <p>Pilih kebutuhan yang paling mendesak sekarang. Setiap solusi bisa dikembangkan seiring bisnis kamu tumbuh.</p>
+            </div>
+            <div class="service-grid">$cards</div>
+        </section>
+        <section id="portofolio" class="case-section" aria-labelledby="judul-portofolio">
+            <div class="shell section">
+                <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Portofolio</p>
+                <div class="case-card">
+                    <div class="case-copy">
+                        <h2 id="judul-portofolio">$project</h2>
+                        <p>$case_summary</p>
+                        <a href="$case_url" class="text-link">Lihat website proyek <span aria-hidden="true">↗</span></a>
+                    </div>
+                    <div class="case-art" aria-hidden="true">
+                        <div class="case-orbit"></div>
+                        <svg viewBox="0 0 168 130" fill="none">
+                            <rect x="9" y="13" width="121" height="90" rx="11" />
+                            <path d="M9 34h121M23 24h1m7 0h1m7 0h1"/>
+                            <rect x="22" y="46" width="38" height="42" rx="4"/>
+                            <path d="m23 77 11-12 8 8 9-12 9 10m12-21h39m-39 12h24m-24 13h13"/>
+                            <path d="M111 71h31a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13h-17l-15 9v-10a12 12 0 0 1-12-12V84a13 13 0 0 1 13-13Z" class="bubble"/>
+                            <path d="m113 94 9 8 18-17"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="kontak" class="shell section contact" aria-labelledby="judul-kontak">
+            <div>
+                <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Kontak</p>
+                <h2 id="judul-kontak">$invitation</h2>
+                <p>$contact_summary</p>
+            </div>
+            <a href="mailto:$email" class="button button-primary">Kirim email <span aria-hidden="true">↗</span></a>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="shell footer-inner">
+            <span>$brand</span>
+            <span>$location</span>
+            <a href="mailto:$email">$email</a>
+        </div>
+    </footer>
+</body>
+</html>

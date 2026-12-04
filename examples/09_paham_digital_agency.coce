@@ -1,0 +1,13 @@
+# Lihat situs lewat cocehode run web examples/09_paham_digital_agency.coce --open
+
+situs_agensi("Paham Digital Agency", "Meulaboh, Aceh")
+
+beranda("Bangun digital yang", "bekerja lebih cerdas.", "Kami bantu bisnis di Aceh tampil meyakinkan, melayani pelanggan lebih cepat, dan menyederhanakan pekerjaan sehari-hari.")
+
+layanan("web", "Website profesional", "Profil perusahaan, halaman kampanye, dan katalog produk yang membantu pelanggan menemukan dan memilih bisnis kamu.")
+layanan("aplikasi", "Aplikasi web", "Dashboard, formulir, dan alat kerja yang mengikuti cara tim kamu bekerja sehari-hari.")
+layanan("otomasi", "AI & otomasi", "Asisten layanan pelanggan dan alur kerja yang mengurangi tugas berulang dari percakapan hingga tindak lanjut.")
+
+portofolio("Selempang Wisuda Aceh Barat", "Katalog digital menampilkan pilihan produk dan meneruskan detail pesanan ke WhatsApp. Pembeli bisa melihat koleksi sebelum menghubungi admin.", "https://selempangaceh.com")
+
+kontak("Mari buat ide kamu bekerja.", "Ceritakan tujuan dan kendala bisnismu. Kita mulai dari solusi yang paling masuk akal untuk tim kamu.", "halo@pahamdigital.id")

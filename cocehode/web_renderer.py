@@ -539,6 +539,13 @@ class WebRenderer:
 
     def render_full_html(self, *, canvas_html: Optional[str] = None, extra_css: str = "") -> str:
         """Generate a complete, self-contained HTML5 document."""
+        if canvas_html is None:
+            from cocehode.agency_site import render_agency_site
+
+            agency_page = render_agency_site(self.ast)
+            if agency_page is not None:
+                return agency_page
+
         css = self.render_css() + extra_css
         if canvas_html is None:
             canvas_html = self.render_canvas()

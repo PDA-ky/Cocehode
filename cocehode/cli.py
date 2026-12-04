@@ -13,6 +13,7 @@ from cocehode.errors import humanize_exception
 from cocehode.lexer import Lexer, LexerError
 from cocehode.parser import Parser, ParserError
 from cocehode.transpiler import Transpiler
+from cocehode.updates import check_for_update, start_update_notice
 
 
 def resolve_coce_file(file_path: str) -> Tuple[Optional[str], Optional[str]]:
@@ -175,11 +176,13 @@ def build_file(file_path: str, output_path: Optional[str] = None, standalone: bo
         return 1
 
 
-def serve_form_file(file_path: str, port: int, open_browser: bool = False) -> int:
-    """Run a Cocehode form on the loopback interface."""
+def serve_form_file(file_path: str, port: Optional[int], open_browser: bool = False, *, auto: bool = False) -> int:
+    """Run a form on loopback, or preview static pages in automatic mode."""
     from pathlib import Path
+    import webbrowser
 
-    from cocehode.web_form import WebForm, make_form_server
+    from cocehode.web_form import WebForm, iter_form_inputs, make_form_server, make_preview_server
+    from cocehode.web_renderer import WebRenderer
 
     resolved_path, error = resolve_coce_file(file_path)
     if error:
@@ -190,18 +193,28 @@ def serve_form_file(file_path: str, port: int, open_browser: bool = False) -> in
     try:
         path = Path(resolved_path)
         source = path.read_text(encoding="utf-8")
-        form = WebForm(source, title=path.stem.replace("_", " ").title())
-        with make_form_server(form, port) as server:
+        title = path.stem.replace("_", " ").title()
+        program = Parser(Lexer(source).tokenize()).parse(visual_text=True)
+        if auto and not any(iter_form_inputs(program)):
+            title = f"Cocohode - {title}"
+            page = WebRenderer(program, title=title).render_full_html()
+            local_server = make_preview_server(path, port, source=source, page=page, title=title)
+            action = "melihat halaman"
+        else:
+            form = WebForm(program, title=title)
+            local_server = make_form_server(form, port)
+            action = "mengisi formulir"
+
+        with local_server as server:
             url = f"http://127.0.0.1:{server.server_port}/"
-            print(f"Buka {url} untuk mengisi formulir. Tekan Ctrl+C untuk berhenti.", flush=True)
+            print(f"Buka {url} untuk {action}. Tekan Ctrl+C untuk berhenti.", flush=True)
             if open_browser:
-                import webbrowser
                 webbrowser.open(url)
             server.serve_forever()
     except KeyboardInterrupt:
         return 0
     except OSError as exc:
-        print(f"Gagal menjalankan formulir: {exc}", file=sys.stderr)
+        print(f"Gagal menjalankan halaman web: {exc}", file=sys.stderr)
         return 1
     except Exception as exc:
         print(humanize_exception(exc, source_code=source, file_path=resolved_path), file=sys.stderr)
@@ -264,6 +277,7 @@ Cocehode v{__version__} - Interactive REPL (Basic Mode)
 Ketik 'keluar()' atau Ctrl+C/Ctrl+D untuk keluar.
 """
     print(banner)
+    update_notice = start_update_notice()
     env = get_runtime_globals()
     env["keluar"] = lambda: sys.exit(0)
     env["exit"] = lambda: sys.exit(0)
@@ -321,6 +335,8 @@ Ketik 'keluar()' atau Ctrl+C/Ctrl+D untuk keluar.
         except Exception as e:
             print(humanize_exception(e, source_code=full_code, file_path="<repl>"))
 
+    update_notice.set()
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(
@@ -334,8 +350,8 @@ def main() -> None:
     # Command: run
     run_parser = subparsers.add_parser(
         "run",
-        help="Jalankan program .coce atau formulir web lokal",
-        epilog="Untuk formulir, gunakan cocehode run web NAMAFILE. Opsi server: --port dan --open.",
+        help="Jalankan program .coce, halaman statis, atau formulir lokal",
+        epilog="Untuk halaman statis atau formulir, gunakan cocehode run web NAMAFILE. Opsi server: --port dan --open.",
     )
     run_parser.add_argument("file", help="Path ke file .coce yang ingin dijalankan")
 
@@ -355,11 +371,15 @@ def main() -> None:
     web_mode = web_parser.add_mutually_exclusive_group()
     web_mode.add_argument("-o", "--output", help="Path file output HTML (.html)")
     web_mode.add_argument("--serve", action="store_true", help="Jalankan formulir Cocehode di browser melalui server lokal")
-    web_parser.add_argument("--port", type=int, default=8765, help="Port server lokal untuk --serve (bawaan 8765)")
+    web_parser.add_argument("--port", type=int, help="Port lokal untuk run web atau --serve (8765 jika tersedia)")
     web_parser.add_argument("--open", action="store_true", help="Buka langsung di browser")
 
     # Command: repl
     subparsers.add_parser("repl", help="Mulai sesi interaktif Cocehode REPL")
+
+    update_parser = subparsers.add_parser("update", help="Periksa versi terbaru Cocehode di npm")
+    update_parser.add_argument("--version-only", action="store_true", help=argparse.SUPPRESS)
+    subparsers.add_parser("upgrade", help="Pasang versi Cocehode terbaru untuk instalasi npm")
 
     # Command: install-vscode
     subparsers.add_parser(
@@ -369,8 +389,9 @@ def main() -> None:
 
     argv = sys.argv[1:]
     # A single file named "web" is still valid for the ordinary run command.
-    if argv[:2] == ["run", "web"] and len(argv) > 2 and argv[2:] != ["--"]:
-        argv = ["web", "--serve", *argv[2:]]
+    run_web = argv[:2] == ["run", "web"] and len(argv) > 2 and argv[2:] != ["--"]
+    if run_web:
+        argv = ["web", *argv[2:]]
     args = parser.parse_args(argv)
 
     if args.command == "run":
@@ -380,9 +401,16 @@ def main() -> None:
     elif args.command == "web":
         if args.serve:
             sys.exit(serve_form_file(args.file, args.port, open_browser=args.open))
+        if run_web and args.output is None:
+            sys.exit(serve_form_file(args.file, args.port, open_browser=args.open, auto=True))
         sys.exit(web_file(args.file, args.output, open_browser=args.open))
     elif args.command == "repl":
         start_repl()
+    elif args.command == "update":
+        sys.exit(check_for_update(quiet=args.version_only))
+    elif args.command == "upgrade":
+        print("Upgrade otomatis dijalankan dari perintah Cocehode yang dipasang melalui npm.", file=sys.stderr)
+        sys.exit(1)
     elif args.command == "install-vscode":
         sys.exit(install_vscode_extension())
     else:

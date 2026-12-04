@@ -1,23 +1,26 @@
 """Serve Cocehode input programs as local browser forms."""
 
 from dataclasses import dataclass
+from errno import EADDRINUSE
 from functools import partial
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import StringIO
 from math import isfinite
+from pathlib import Path
 from secrets import compare_digest, token_urlsafe
-from typing import Dict, Optional
+import socket
+from typing import Dict, Iterator, Optional, Tuple, Union
 from urllib.parse import parse_qs
 
-from cocehode.errors import CocehodeStyleError
-from cocehode.lexer import Lexer
+from cocehode.errors import CocehodeStyleError, humanize_exception
+from cocehode.lexer import Lexer, LexerError
 from cocehode.parser import (
-    CallNode, IdentifierNode, Parser, ProgramNode, StringLiteralNode, UIElementNode, VarDeclNode,
+    CallNode, IdentifierNode, Parser, ParserError, ProgramNode, StringLiteralNode, UIElementNode, VarDeclNode,
 )
 from cocehode.runtime import get_runtime_globals
 from cocehode.transpiler import Transpiler
-from cocehode.web_renderer import WebRenderer
+from cocehode.web_renderer import WebRenderer, render_web_from_source
 
 
 FORM_CSS = """
@@ -60,6 +63,21 @@ def _call_name(node) -> Optional[str]:
     return None
 
 
+def iter_form_inputs(program: ProgramNode) -> Iterator[Tuple[VarDeclNode, CallNode, Optional[str]]]:
+    """Find top-level declarations that use browser form input."""
+    for stmt in program.statements:
+        if not isinstance(stmt, VarDeclNode):
+            continue
+        expr = stmt.value
+        cast = _call_name(expr)
+        if cast in ("bul", "des") and len(expr.args) == 1:
+            expr = expr.args[0]
+        else:
+            cast = None
+        if isinstance(expr, CallNode) and _call_name(expr) == "masukkin":
+            yield stmt, expr, cast
+
+
 @dataclass(frozen=True)
 class FormField:
     name: str
@@ -96,21 +114,11 @@ class FormField:
 
 
 class WebForm:
-    def __init__(self, source: str, title: str):
-        ast = Parser(Lexer(source).tokenize()).parse(visual_text=True)
+    def __init__(self, source: Union[str, ProgramNode], title: str):
+        ast = Parser(Lexer(source).tokenize()).parse(visual_text=True) if isinstance(source, str) else source
         self.renderer = WebRenderer(ast, title=title)
         self.fields = []
-        for stmt in ast.statements:
-            if not isinstance(stmt, VarDeclNode):
-                continue
-            expr = stmt.value
-            cast = _call_name(expr)
-            if cast in ("bul", "des") and len(expr.args) == 1:
-                expr = expr.args[0]
-            else:
-                cast = None
-            if _call_name(expr) != "masukkin":
-                continue
+        for stmt, expr, cast in iter_form_inputs(ast):
             if len(expr.args) != 1 or not isinstance(expr.args[0], StringLiteralNode) or not expr.args[0].value.strip():
                 raise CocehodeStyleError(
                     message="Kolom formulir memerlukan label dalam tanda kutip.",
@@ -176,32 +184,118 @@ class WebForm:
         return self.renderer.render_full_html(canvas_html=canvas, extra_css=FORM_CSS)
 
 
-def make_form_server(form: WebForm, port: int) -> HTTPServer:
+class _LocalPageHandler(BaseHTTPRequestHandler):
+    timeout = 10
+
+    def check_route(self) -> bool:
+        allowed_hosts = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
+        if self.headers.get("Host") not in allowed_hosts:
+            self.send_error(403)
+            return False
+        if self.path != "/":
+            self.send_error(404)
+            return False
+        return True
+
+    def send_page(self, page: str, status: int = 200, *, revision: Optional[str] = None) -> None:
+        body = page.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        if revision is not None:
+            self.send_header("ETag", f'"{revision}"')
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+
+DEFAULT_PREVIEW_PORT = 8765
+
+
+class _LocalHTTPServer(HTTPServer):
+    def server_bind(self) -> None:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.allow_reuse_address = False
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def _make_local_server(handler, port: Optional[int]) -> HTTPServer:
+    if port is not None:
+        return _LocalHTTPServer(("127.0.0.1", port), handler)
+    try:
+        return _LocalHTTPServer(("127.0.0.1", DEFAULT_PREVIEW_PORT), handler)
+    except OSError as exc:
+        if exc.errno != EADDRINUSE and getattr(exc, "winerror", None) not in (10048, 10013):
+            raise
+    return _LocalHTTPServer(("127.0.0.1", 0), handler)
+
+
+LIVE_RELOAD = """<script data-revision="REVISION">
+const cocehodeRevision = '"' + document.currentScript.dataset.revision + '"';
+async function checkCocehodeRevision() {
+    try {
+        const response = await fetch(location.pathname, {method: "HEAD", cache: "no-store"});
+        if (response.ok && response.headers.get("ETag") !== cocehodeRevision) {
+            location.reload();
+            return;
+        }
+    } catch (error) {
+        // The local server may be restarting.
+    }
+    window.setTimeout(checkCocehodeRevision, 1000);
+}
+window.setTimeout(checkCocehodeRevision, 1000);
+</script>"""
+
+
+def make_preview_server(path: Path, port: Optional[int], *, source: str, page: str, title: str) -> HTTPServer:
+    """Keep the local preview in sync with the source file."""
+    revision = token_urlsafe(12)
+
+    def refresh_page() -> None:
+        nonlocal source, page, revision
+        try:
+            updated_source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            return
+        if updated_source == source:
+            return
+        source = updated_source
+        try:
+            page = render_web_from_source(source, title=title)
+        except (CocehodeStyleError, LexerError, ParserError) as exc:
+            message = humanize_exception(exc, source_code=source, file_path=str(path))
+            page = (
+                '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">'
+                '<title>Kesalahan Cocehode</title></head><body>'
+                '<h1>Perbaiki kode Cocehode</h1><p>Simpan kembali file setelah diperbaiki.</p>'
+                f'<pre>{escape(message)}</pre></body></html>'
+            )
+        revision = token_urlsafe(12)
+
+    class PreviewHandler(_LocalPageHandler):
+        def log_request(self, code="-", size="-") -> None:
+            if self.command != "HEAD" or code != 200:
+                super().log_request(code, size)
+
+        def do_GET(self) -> None:
+            if self.check_route():
+                refresh_page()
+                script = LIVE_RELOAD.replace("REVISION", revision)
+                self.send_page(page.replace("</body>", script + "</body>", 1), revision=revision)
+
+        do_HEAD = do_GET
+
+    return _make_local_server(PreviewHandler, port)
+
+
+def make_form_server(form: WebForm, port: Optional[int]) -> HTTPServer:
     """Accept requests for a single local form, with a token for submissions."""
     token = token_urlsafe(24)
 
-    class FormHandler(BaseHTTPRequestHandler):
-        timeout = 10
-
-        def check_route(self) -> bool:
-            allowed_hosts = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
-            if self.headers.get("Host") not in allowed_hosts:
-                self.send_error(403)
-                return False
-            if self.path != "/":
-                self.send_error(404)
-                return False
-            return True
-
-        def send_page(self, page: str, status: int = 200) -> None:
-            body = page.encode("utf-8")
-            self.send_response(status)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
-
+    class FormHandler(_LocalPageHandler):
         def do_GET(self) -> None:
             if self.check_route():
                 self.send_page(form.render(token))
@@ -236,4 +330,4 @@ def make_form_server(form: WebForm, port: int) -> HTTPServer:
             else:
                 self.send_page(form.render(token, values, result=result))
 
-    return HTTPServer(("127.0.0.1", port), FormHandler)
+    return _make_local_server(FormHandler, port)

@@ -2,6 +2,7 @@
 Unit tests for Humanized Error Handling, File Path Resolution, and CLI Extensions.
 """
 
+import json
 import os
 from tempfile import TemporaryDirectory
 import unittest
@@ -79,13 +80,13 @@ class TestErrorsAndCli(unittest.TestCase):
         self.assertIn("Dicari di lokasi:", err)
         self.assertIn("[Tips]:", err)
 
-    def test_run_web_uses_the_form_server(self):
+    def test_run_web_detects_the_page_type(self):
         argv = ["cocehode", "run", "web", "form nilai.coce", "--port", "8766", "--open"]
         with patch("sys.argv", argv), patch("cocehode.cli.serve_form_file", return_value=0) as serve:
             with self.assertRaises(SystemExit) as exit_status:
                 main()
         self.assertEqual(exit_status.exception.code, 0)
-        serve.assert_called_once_with("form nilai.coce", 8766, open_browser=True)
+        serve.assert_called_once_with("form nilai.coce", 8766, open_browser=True, auto=True)
 
     def test_run_preserves_a_single_file_argument(self):
         for name in ("contoh.coce", "web"):
@@ -99,7 +100,12 @@ class TestErrorsAndCli(unittest.TestCase):
             with patch("cocehode.cli.os.path.expanduser", return_value=user_home):
                 self.assertEqual(install_vscode_extension(), 0)
             dest = os.path.join(user_home, ".vscode", "extensions", "cocehode-lang")
-            self.assertTrue(os.path.isfile(os.path.join(dest, "package.json")))
+            with open(os.path.join(dest, "package.json"), encoding="utf-8") as manifest_file:
+                manifest = json.load(manifest_file)
+            language = manifest["contributes"]["languages"][0]
+            self.assertIn(".coce", language["extensions"])
+            for path in (manifest["icon"], *language["icon"].values()):
+                self.assertTrue(os.path.isfile(os.path.join(dest, path)))
             self.assertTrue(os.path.isfile(os.path.join(dest, "syntaxes", "cocehode.tmLanguage.json")))
 
 

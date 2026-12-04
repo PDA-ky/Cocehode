@@ -24,7 +24,7 @@ from cocehode.runtime import (
 from cocehode.errors import CocehodeError, CocehodeStyleError
 from cocehode.web_renderer import WebRenderer, render_web_from_source, validate_program_ui
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 
 def transpile_source(source_code: str, standalone: bool = False, include_runtime: bool = True) -> str:

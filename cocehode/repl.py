@@ -26,12 +26,14 @@ from prompt_toolkit.formatted_text import HTML
 from prompt_toolkit.history import FileHistory
 from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.lexers import PygmentsLexer
+from prompt_toolkit.patch_stdout import patch_stdout
 from prompt_toolkit.styles import style_from_pygments_dict, merge_styles, Style
 
 from cocehode import __version__, transpile_source, get_runtime_globals
 from cocehode.lexer import Lexer, LexerError
 from cocehode.parser import Parser, ParserError
 from cocehode.transpiler import Transpiler
+from cocehode.updates import start_update_notice
 
 
 # ============================================================================
@@ -475,16 +477,18 @@ def start_interactive_repl() -> None:
   Ketik 'bantuan' untuk panduan, 'variabel' untuk memori, 'keluar' untuk selesai.
 """
     print(banner)
+    update_notice = start_update_notice()
 
     prompt_prefix = HTML("<ansicyan><b>COCEHODE</b></ansicyan> <ansiyellow><b>&gt;</b></ansiyellow> ")
     continuation_prefix = HTML("<ansibrightblack><b>...   </b></ansibrightblack>")
 
     while True:
         try:
-            user_input = session.prompt(
-                prompt_prefix,
-                prompt_continuation=lambda width, line_number, is_soft_wrap: continuation_prefix,
-            )
+            with patch_stdout():
+                user_input = session.prompt(
+                    prompt_prefix,
+                    prompt_continuation=lambda width, line_number, is_soft_wrap: continuation_prefix,
+                )
         except (EOFError, KeyboardInterrupt):
             print("\nSampai jumpa!")
             break
@@ -535,6 +539,8 @@ def start_interactive_repl() -> None:
         except Exception as e:
             from cocehode.errors import humanize_exception
             print(humanize_exception(e, source_code=code, file_path="<repl>"))
+
+    update_notice.set()
 
 
 if __name__ == "__main__":
