@@ -7,6 +7,19 @@
 
 ---
 
+## Instal Cocehode dengan npm
+
+Paket npm tersedia untuk Windows x64. Siapkan [Node.js](https://nodejs.org/) yang sudah menyertakan npm. Runtime Python sudah dibundel di paket Cocehode.
+
+```powershell
+npm install -g cocehode
+cocehode --version
+```
+
+Jika PowerShell memblokir skrip `npm.ps1`, gunakan `npm.cmd install -g cocehode` dan periksa versi dengan `cocehode.cmd --version`.
+
+---
+
 ## 📖 Tentang COCEHODE
 
 **COCEHODE** (`.coce`) adalah bahasa pemrograman ekspresif yang dirancang untuk keperluan riset komputasi dan edukasi. Menggunakan kosakata Bahasa Indonesia yang natural dan ramah pemula, COCEHODE memperkenalkan inovasi leksikal unik seperti **Leading-Dot Integer** dan **Ghost Value**.
@@ -76,7 +89,7 @@ selain itu:
 
 ## 🎨 Cocohode Visual Syntax (Engine Tampilan Web)
 
-Kamu bisa membuat halaman web statis dari satu file `.coce` dengan perintah Bahasa Indonesia. Salin contoh ini ke `profil_sekolah.coce`, lalu jalankan `cocehode web profil_sekolah.coce -o profil.html` dan buka `profil.html` di browser. Jika shortcut `cocehode` belum tersedia, gunakan `python -m cocehode web profil_sekolah.coce -o profil.html`.
+Kamu bisa membuat halaman web statis dari satu file `.coce` dengan perintah Bahasa Indonesia. Salin contoh ini ke `profil_sekolah.coce`, lalu jalankan `cocehode web profil_sekolah.coce -o profil.html` dan buka `profil.html` di browser.
 
 ```coce
 .sambutan {
@@ -243,37 +256,14 @@ cocehode/
 
 ## 🚀 Panduan Penggunaan CLI
 
-### Instal dari terminal Windows x64 dengan npm
-
-Setelah Node.js dan npm tersedia, jalankan perintah berikut di PowerShell.
+### 1. Menjalankan File (`run`)
+Simpan `spill("Halo, Cocehode!")` sebagai `halo.coce`, lalu jalankan dari folder tempat file disimpan.
 
 ```powershell
-npm.cmd install -g https://github.com/PDA-ky/Cocehode/releases/download/v1.0.0/cocehode-1.0.0-win-x64.tgz
 cocehode run halo.coce
 ```
 
-Paket ini membawa runtime sendiri. Untuk formulir, gunakan `cocehode run web form.coce`.
-
-### 1. Instalasi Lokal (Opsional untuk shortcut perintah `cocehode`)
-```bash
-pip install -e .
-```
-Atau kamu juga dapat menjalankannya langsung melalui modul python:
-```bash
-python -m cocehode.cli <perintah>
-```
-
-### 2. Menjalankan File (`run`)
-Menjalankan program `.coce` langsung di dalam memori:
-```bash
-python -m cocehode.cli run examples/02_cek_kelulusan.coce
-```
-Atau jika sudah terinstall:
-```bash
-cocehode run examples/02_cek_kelulusan.coce
-```
-
-### 3. Mengompilasi File ke Python (`build`)
+### 2. Mengompilasi File ke Python (`build`)
 Mengonversi kode COCEHODE menjadi file Python 3 murni:
 ```bash
 # Kompilasi standar
@@ -283,14 +273,14 @@ cocehode build examples/02_cek_kelulusan.coce -o hasil_kelulusan.py
 cocehode build examples/04_ghost_value.coce -o ghost_standalone.py --standalone
 ```
 
-### 4. Mengompilasi ke Halaman Web Statis (`web`)
+### 3. Mengompilasi ke Halaman Web Statis (`web`)
 Mengonversi kode visual Cocohode langsung menjadi dokumen HTML5 + CSS3 modern yang siap dibuka di peramban:
 ```bash
 # Kompilasi visual syntax ke file HTML
 cocehode web examples/07_profil_sekolah.coce -o profil.html
 
 # Atau langsung buka di peramban (browser) secara otomatis:
-python -m cocehode.cli web examples/07_profil_sekolah.coce --open
+cocehode web examples/07_profil_sekolah.coce --open
 ```
 
 #### Menjalankan formulir nama dan nilai
@@ -301,11 +291,11 @@ cocehode run web examples/08_form_nilai.coce
 
 Buka `http://127.0.0.1:8765/`, isi kolom **Nama** dan **Nilai**, lalu klik **Tampilkan hasil**. Tekan `Ctrl+C` di terminal untuk menghentikan server lokal. Tambahkan `--port 8766` jika port bawaan sedang dipakai.
 
-Jika shortcut `cocehode` belum tersedia, gunakan `python -m cocehode run web examples/08_form_nilai.coce`. Perintah `cocehode web NAMAFILE --serve` juga menjalankan server formulir yang sama.
+Perintah `cocehode web NAMAFILE --serve` juga menjalankan server formulir yang sama.
 
 `nil nama_siswa = masukkin("Nama")` membuat kolom teks. `nil nilai_siswa = des(masukkin("Nilai"))` membuat kolom angka desimal. Letakkan deklarasi kolom di tingkat teratas dan gunakan label yang berbeda untuk setiap kolom. Saat formulir dikirim dengan `tombol-s()`, logika Cocehode berjalan di server lokal dan hasil `spill()` tampil di halaman. Contoh ini menampilkan nama dan nilai yang dikirim serta memeriksa rentang 0–100.
 
-### 5. Mode Interaktif REPL Penuh Warna (`repl`)
+### 4. Mode Interaktif REPL Penuh Warna (`repl`)
 Membuka terminal interaktif canggih COCEHODE dengan pewarnaan sintaks real-time (*syntax highlighting*), auto-completion pintar, auto-indentasi bertingkat, dan histori persisten:
 ```bash
 cocehode repl
@@ -361,12 +351,11 @@ COCEHODE > keluar
 Sampai jumpa!
 ```
 
-### 6. Memasang Ekstensi Pewarnaan Sintaks di VS Code (`install-vscode`)
+### 5. Memasang Ekstensi Pewarnaan Sintaks di VS Code (`install-vscode`)
 Agar seluruh file `.coce` yang dibuka di Visual Studio Code langsung berwarna indah secara otomatis, pasang ekstensi resmi Cocehode dengan sekali ketik:
 ```bash
 cocehode install-vscode
 ```
-*(Atau `python -m cocehode.cli install-vscode`)*
 
 Perintah ini otomatis menyalin paket ekstensi TextMate Grammar ke direktori ekstensi VS Code (`~/.vscode/extensions/cocehode-lang`). Cukup restart VS Code kamu dan file `.coce` akan langsung memiliki *syntax highlighting* penuh!
 
@@ -396,7 +385,15 @@ Solusi:
 
 ---
 
-## 🧪 Menjalankan Unit Tests
+## 🧪 Pengembangan dan pengujian
+
+Jika kamu mengembangkan Cocehode dari source, jalankan perintah ini dari folder repository yang sudah di-clone.
+
+```bash
+python -m pip install -e .
+```
+
+### Menjalankan Unit Tests
 
 Seluruh pengujian dibangun dengan modul `unittest` standar tanpa dependensi eksternal:
 
